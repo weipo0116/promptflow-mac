@@ -18,6 +18,12 @@ scripts/install.sh
 
 第一次開啟會出現設定視窗，貼上 API Key 即可使用。
 
+### 沒有 Xcode
+
+1. 登入 GitHub，在 [Actions](https://github.com/weipo0116/promptflow-mac/actions/workflows/build.yml) 開最新一次成功的編譯，下載最下方的 `Prompt Enhancer`。
+2. 解壓縮後，把 App 拖進「應用程式」並打開。
+3. App 沒有經過 Apple 公證，macOS 第一次會擋下。到「系統設定 → 隱私權與安全性」最下方按「強制打開」。
+
 ### 建議：用自己的 Apple ID 簽署
 
 預設是臨時簽署，每次重新編譯後，macOS 會把它當成新的 App，要你重新授權「輔助使用」和鑰匙圈。用免費的 Apple ID 就能避免：
