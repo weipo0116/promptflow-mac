@@ -16,7 +16,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Unit tests
         run: |
@@ -24,6 +24,14 @@ jobs:
             -destination 'platform=macOS' -derivedDataPath build \
             -only-testing:PromptEnhancerTests -quiet
 
+      - name: Prepare the test machine
+        run: |
+          defaults read com.apple.universalaccess reduceTransparency || true
+          sudo defaults write com.apple.universalaccess reduceTransparency -bool false || true
+          system_profiler SPDisplaysDataType | head -20
+          DB="/Library/Application Support/com.apple.TCC/TCC.db"
+          sudo sqlite3 "$DB" "select service,client,auth_value from access where service like '%Access%'" || true
+          sudo sqlite3 "$DB" "insert or replace into access (service,client,client_type,auth_value,auth_reason,auth_version,indirect_object_identifier) values ('kTCCServiceAccessibility','com.weipo0116.PromptEnhancer',0,2,4,1,'UNUSED')" || true
       - name: UI tests
         id: ui
         run: |

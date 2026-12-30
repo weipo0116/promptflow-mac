@@ -113,6 +113,12 @@ final class TextComparisonTests: XCTestCase {
         XCTAssertTrue(result.enhanced.contains { !$0.isChanged && $0.text.contains("Python") })
     }
 
+    func testFullRewriteIsShownWithoutMarks() {
+        let result = TextComparison(original: "help me plan tokyo", enhanced: "請規劃一份東京行程。")
+        XCTAssertEqual(result.enhanced, [.init(text: "請規劃一份東京行程。", isChanged: false)])
+        XCTAssertEqual(result.original.map(\.isChanged), [false])
+    }
+
     func testIdenticalTextHasNoChanges() {
         XCTAssertEqual(TextComparison(original: "一樣", enhanced: "一樣").enhanced, [.init(text: "一樣", isChanged: false)])
     }

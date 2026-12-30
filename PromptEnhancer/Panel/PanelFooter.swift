@@ -24,7 +24,7 @@ struct PanelFooter: View {
                 copyButton.padding(.leading, 8)
             }
         }
-        .padding(.horizontal, 14)
+        .padding(.horizontal, 12)
         .padding(.bottom, 12)
         .padding(.top, 4)
         .onChange(of: model.showsHistory) { confirmsClearing = false }
@@ -37,7 +37,7 @@ struct PanelFooter: View {
                 .buttonStyle(.plain)
                 .font(.system(size: 13, weight: isSelected ? .semibold : .regular))
                 .foregroundStyle(isSelected ? .primary : .secondary)
-                .padding(.horizontal, 11)
+                .padding(.horizontal, 10)
                 .frame(height: 28)
                 .background(isSelected ? AnyShapeStyle(.quaternary) : AnyShapeStyle(.clear), in: .capsule)
                 .contentShape(.capsule)
@@ -57,7 +57,7 @@ struct PanelFooter: View {
             .buttonStyle(.plain)
             .font(.system(size: 13))
             .foregroundStyle(confirmsClearing ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
-            .padding(.horizontal, 11)
+            .padding(.horizontal, 10)
             .frame(height: 28)
             .contentShape(.capsule)
         }

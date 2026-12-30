@@ -11,6 +11,16 @@ struct TextComparison: Equatable, Sendable {
     var enhanced: [Run]
 
     init(original: String, enhanced: String) {
+        self.init(marking: original, enhanced)
+        // When little was kept, marks would cover nearly everything and tell nothing.
+        let kept = self.enhanced.lazy.filter { !$0.isChanged }.map(\.text.count).reduce(0, +)
+        if kept * 5 < enhanced.count {
+            self.original = [Run(text: original, isChanged: false)]
+            self.enhanced = [Run(text: enhanced, isChanged: false)]
+        }
+    }
+
+    private init(marking original: String, _ enhanced: String) {
         var old = Self.words(in: original)
         var new = Self.words(in: enhanced)
         // The diff cost grows with the square of the changes, so long texts are compared line by line.
