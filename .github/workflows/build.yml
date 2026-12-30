@@ -16,7 +16,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Unit tests
         run: |
@@ -35,7 +35,7 @@ jobs:
         if: ${{ !cancelled() && steps.ui.outcome != 'skipped' }}
         run: xcrun xcresulttool export attachments --path ui.xcresult --output-path screenshots
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: ${{ !cancelled() && steps.ui.outcome != 'skipped' }}
         with:
           name: screenshots
@@ -47,7 +47,7 @@ jobs:
           scripts/install.sh --build-only
           ditto -c -k --keepParent "build/Prompt Enhancer.app" "Prompt Enhancer.zip"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: Prompt Enhancer
           path: Prompt Enhancer.zip

@@ -76,23 +76,77 @@ final class PanelUITests: XCTestCase {
         capture("06-error")
     }
 
-    func testSettings() {
-        app.launchArguments += ["-settings"]
-        app.launch()
-        XCTAssertTrue(app.windows["設定"].waitForExistence(timeout: 20))
-        sleep(1)
-        capture("07-settings")
-    }
-
-    func testDarkMode() {
-        app.launchArguments += ["-AppleInterfaceStyle", "Dark"]
+    func testEditingNewLinesAndDragging() {
         app.launch()
         XCTAssertTrue(input.waitForExistence(timeout: 20))
-        app.typeText("plan a trip")
+        app.typeText("one")
+        app.typeKey(.return, modifierFlags: .shift)
+        app.typeText("two")
+        XCTAssertEqual(input.value as? String, "one\ntwo")
+
         app.typeKey(.return, modifierFlags: [])
         XCTAssertTrue(app.buttons["copy"].waitForExistence(timeout: 20))
+        app.typeKey(.tab, modifierFlags: [])
+        app.typeKey("a", modifierFlags: .command)
+        app.typeText("edited")
+        XCTAssertEqual(output.value as? String, "edited")
+        app.typeKey("z", modifierFlags: .command)
+        XCTAssertNotEqual(output.value as? String, "edited", "Undo works")
+
+        let before = input.frame.origin
+        let handle = app.buttons["copy"].coordinate(withNormalizedOffset: CGVector(dx: -4, dy: 0.5))
+        handle.click(forDuration: 0.2, thenDragTo: handle.withOffset(CGVector(dx: 60, dy: 40)))
+        XCTAssertNotEqual(input.frame.origin, before, "The panel can be dragged by its background")
+    }
+
+    func testClickingAnotherAppHidesThePanel() {
+        app.launch()
+        XCTAssertTrue(input.waitForExistence(timeout: 20))
+        finder.activate()
+        finder.menuBars.firstMatch.menuBarItems["File"].click()
+        finder.typeKey(.escape, modifierFlags: [])
+        NSWorkspace.shared.open(URL(fileURLWithPath: "/Applications"))
+        XCTAssertTrue(input.waitForNonExistence(timeout: 10))
+    }
+
+    func testSettingsTakeTheKeyboard() {
+        app.launch()
+        XCTAssertTrue(input.waitForExistence(timeout: 20))
+        app.typeKey(",", modifierFlags: .command)
+        let field = app.secureTextFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 5))
         sleep(1)
-        capture("08-dark")
+        capture("07-settings")
+
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString("abcd", forType: .string)
+        field.click()
+        app.typeKey("v", modifierFlags: .command)
+        XCTAssertEqual((field.value as? String)?.count, 4, "The key can be pasted")
+
+        app.buttons["⌥Space"].click()
+        app.typeKey("p", modifierFlags: [.control, .option])
+        XCTAssertTrue(app.buttons["⌃⌥P"].waitForExistence(timeout: 5))
+        app.typeKey("w", modifierFlags: .command)
+        XCTAssertTrue(field.waitForNonExistence(timeout: 5))
+        finder.activate()
+        finder.typeKey("p", modifierFlags: [.control, .option])
+        XCTAssertTrue(input.waitForExistence(timeout: 5), "The new shortcut works")
+    }
+
+    func testGlassInBothAppearances() {
+        for (name, extra) in [("08-glass-light", []), ("09-glass-dark", ["-dark"])] {
+            app.launchArguments = ["-demo", "-backdrop"] + extra
+            app.launch()
+            XCTAssertTrue(input.waitForExistence(timeout: 20))
+            app.typeText("plan a trip")
+            app.typeKey(.return, modifierFlags: [])
+            XCTAssertTrue(app.buttons["copy"].waitForExistence(timeout: 20))
+            sleep(1)
+            capture(name)
+            app.terminate()
+        }
     }
 
     private func capture(_ name: String) {

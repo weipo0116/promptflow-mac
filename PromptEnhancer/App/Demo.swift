@@ -1,5 +1,5 @@
 #if DEBUG
-import Foundation
+import AppKit
 
 /// Canned answers for UI tests, started with the `-demo` argument. Not part of release builds.
 @MainActor
@@ -12,12 +12,36 @@ enum Demo {
         return UserDefaults(suiteName: name)!
     }
 
+    private static var backdrop: NSWindow?
+
     static func prepare(_ controller: AppController) {
-        if ProcessInfo.processInfo.arguments.contains("-settings") {
+        let arguments = ProcessInfo.processInfo.arguments
+        if arguments.contains("-dark") { NSApp.appearance = NSAppearance(named: .darkAqua) }
+        if arguments.contains("-backdrop") { showBackdrop() }
+        if arguments.contains("-settings") {
             controller.showSettings()
         } else {
             controller.showPanel()
         }
+    }
+
+    /// Something colourful behind the panel, to judge the glass by.
+    private static func showBackdrop() {
+        guard let frame = NSScreen.main?.frame else { return }
+        let window = NSWindow(contentRect: frame, styleMask: .borderless, backing: .buffered, defer: false)
+        let view = NSView(frame: frame)
+        view.wantsLayer = true
+        let colors: [NSColor] = [.systemTeal, .systemIndigo, .systemOrange, .systemPink, .systemGreen, .white, .black]
+        for (index, color) in colors.enumerated() {
+            let stripe = CALayer()
+            stripe.backgroundColor = color.cgColor
+            stripe.frame = CGRect(x: CGFloat(index) * frame.width / 7, y: 0, width: frame.width / 7, height: frame.height)
+            view.layer?.addSublayer(stripe)
+        }
+        window.contentView = view
+        window.ignoresMouseEvents = true
+        window.orderFrontRegardless()
+        backdrop = window
     }
 
     struct Provider: AIProvider {

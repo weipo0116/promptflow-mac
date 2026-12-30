@@ -10,11 +10,11 @@ struct ComparisonView: View {
     var body: some View {
         ScrollView {
             HStack(alignment: .top, spacing: 0) {
-                column(comparison?.original ?? [.init(text: original, isChanged: false)], color: .red, isStruck: true)
+                column(comparison?.original ?? [.init(text: original, isChanged: false)], color: .red)
                     .foregroundStyle(.secondary)
                     .accessibilityLabel("原始提示詞：\(original)")
                 Divider()
-                column(comparison?.enhanced ?? [.init(text: enhanced, isChanged: false)], color: .green, isStruck: false)
+                column(comparison?.enhanced ?? [.init(text: enhanced, isChanged: false)], color: .green)
                     .accessibilityLabel("優化結果：\(enhanced)")
             }
         }
@@ -26,14 +26,11 @@ struct ComparisonView: View {
         }
     }
 
-    private func column(_ runs: [TextComparison.Run], color: Color, isStruck: Bool) -> some View {
+    private func column(_ runs: [TextComparison.Run], color: Color) -> some View {
         var text = AttributedString()
         for run in runs {
             var part = AttributedString(run.text)
-            if run.isChanged {
-                part.backgroundColor = color.opacity(0.18)
-                if isStruck { part.strikethroughStyle = .single }
-            }
+            if run.isChanged { part.backgroundColor = color.opacity(0.18) }
             text += part
         }
         return Text(text)
