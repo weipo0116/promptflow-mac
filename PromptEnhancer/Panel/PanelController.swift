@@ -74,30 +74,28 @@ final class PanelController: NSObject, NSWindowDelegate {
         let pointer = NSEvent.mouseLocation
         guard let area = (NSScreen.screens.first { $0.frame.contains(pointer) } ?? .main)?.visibleFrame else { return }
         let size = panel.frame.size
-        let top = area.maxY - area.height * 0.24
+        let top = area.maxY - area.height * 0.24 + PanelView.margin
         panel.setFrame(NSRect(x: area.midX - size.width / 2, y: top - size.height, width: size.width, height: size.height), display: true)
     }
 
     /// Grows downwards from a fixed top edge, and moves up only when it would leave the screen.
-    private func resize(to height: CGFloat) {
-        guard let panel, height > 0 else { return }
+    private func resize(to contentHeight: CGFloat) {
+        guard let panel, contentHeight > 0 else { return }
+        let height = contentHeight + 2 * PanelView.margin
         var frame = panel.frame
         frame.origin.y = frame.maxY - height
         frame.size.height = height
         if panel.isVisible, let area = panel.screen?.visibleFrame {
-            frame.origin.y = max(frame.origin.y, area.minY + 8)
+            frame.origin.y = max(frame.origin.y, area.minY + 8 - PanelView.margin)
         }
         guard panel.isVisible, !reducesMotion else {
             panel.setFrame(frame, display: true)
-            panel.invalidateShadow()
             return
         }
         NSAnimationContext.runAnimationGroup { context in
             context.duration = 0.2
             context.timingFunction = CAMediaTimingFunction(name: .easeOut)
             panel.animator().setFrame(frame, display: true)
-        } completionHandler: { [weak panel] in
-            MainActor.assumeIsolated { panel?.invalidateShadow() }
         }
     }
 

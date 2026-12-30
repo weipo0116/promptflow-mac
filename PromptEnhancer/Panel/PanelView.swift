@@ -2,6 +2,8 @@ import SwiftUI
 
 struct PanelView: View {
     static let width: CGFloat = 680
+    /// Clear space around the glass that holds its shadow.
+    static let margin: CGFloat = 48
     private static let shape = RoundedRectangle(cornerRadius: 26, style: .continuous)
 
     @Bindable var model: EnhancerModel
@@ -19,6 +21,8 @@ struct PanelView: View {
             .frame(maxHeight: .infinity, alignment: .top)
             .clipShape(Self.shape)
             .glassEffect(.regular, in: Self.shape)
+            .background(GlassShadow(shape: Self.shape))
+            .padding(Self.margin)
             .animation(reducesMotion ? nil : .easeOut(duration: 0.18), value: model.phase)
             .animation(reducesMotion ? nil : .easeOut(duration: 0.18), value: model.showsComparison)
             .ignoresSafeArea()
@@ -91,6 +95,26 @@ struct PanelView: View {
             }
             .padding(.init(top: 16, leading: 22, bottom: 14, trailing: 22))
         }
+    }
+}
+
+/// The window's own shadow lags behind while the glass changes size, so the panel draws one that moves with it.
+/// The area under the glass is cut out, because the glass would pick it up as a dark tint.
+private struct GlassShadow: View {
+    let shape: RoundedRectangle
+
+    var body: some View {
+        shape
+            .fill(.black)
+            .shadow(color: .black.opacity(0.28), radius: 20, y: 10)
+            .mask {
+                Rectangle()
+                    .padding(-PanelView.margin)
+                    .overlay { shape.blendMode(.destinationOut) }
+                    .compositingGroup()
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 

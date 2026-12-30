@@ -7,7 +7,7 @@ final class FloatingPanel: NSPanel {
 
     init(contentView: NSView) {
         super.init(
-            contentRect: NSRect(x: 0, y: 0, width: PanelView.width, height: 120),
+            contentRect: NSRect(x: 0, y: 0, width: PanelView.width + 2 * PanelView.margin, height: 200),
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
             defer: true
@@ -21,7 +21,7 @@ final class FloatingPanel: NSPanel {
         animationBehavior = .none
         isOpaque = false
         backgroundColor = .clear
-        hasShadow = true
+        hasShadow = false
         title = "Prompt Enhancer"
     }
 
