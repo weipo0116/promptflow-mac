@@ -1,0 +1,54 @@
+name: Build
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unit tests
+        run: |
+          xcodebuild test -project PromptEnhancer.xcodeproj -scheme PromptEnhancer \
+            -destination 'platform=macOS' -derivedDataPath build \
+            -only-testing:PromptEnhancerTests -quiet
+
+      - name: UI tests
+        id: ui
+        run: |
+          xcodebuild test -project PromptEnhancer.xcodeproj -scheme PromptEnhancer \
+            -destination 'platform=macOS' -derivedDataPath build \
+            -only-testing:PromptEnhancerUITests -resultBundlePath ui.xcresult -quiet
+
+      - name: Collect screenshots
+        if: ${{ !cancelled() && steps.ui.outcome != 'skipped' }}
+        run: xcrun xcresulttool export attachments --path ui.xcresult --output-path screenshots
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.ui.outcome != 'skipped' }}
+        with:
+          name: screenshots
+          path: screenshots
+          retention-days: 7
+
+      - name: Release build
+        run: |
+          scripts/install.sh --build-only
+          ditto -c -k --keepParent "build/Prompt Enhancer.app" "Prompt Enhancer.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Prompt Enhancer
+          path: Prompt Enhancer.zip
+          retention-days: 30
