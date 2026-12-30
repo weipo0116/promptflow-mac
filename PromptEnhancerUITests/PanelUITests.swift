@@ -1,18 +1,18 @@
 import XCTest
 
 /// Drives the real panel with canned answers. Needs no API key and no network.
+@MainActor
 final class PanelUITests: XCTestCase {
     private let app = XCUIApplication()
     private let finder = XCUIApplication(bundleIdentifier: "com.apple.finder")
     private var input: XCUIElement { app.textViews["input"] }
     private var output: XCUIElement { app.textViews["output"] }
 
-    override func setUp() {
+    override func setUp() async throws {
         continueAfterFailure = false
         app.launchArguments = ["-demo"]
     }
 
-    @MainActor
     func testEnhanceCompareHistoryAndEscape() {
         app.launch()
         XCTAssertTrue(input.waitForExistence(timeout: 20))
@@ -51,7 +51,6 @@ final class PanelUITests: XCTestCase {
         XCTAssertTrue(input.waitForNonExistence(timeout: 5), "Esc closes the panel")
     }
 
-    @MainActor
     func testGlobalShortcutOpensThePanelFromAnotherApp() {
         app.launch()
         XCTAssertTrue(input.waitForExistence(timeout: 20))
@@ -67,7 +66,6 @@ final class PanelUITests: XCTestCase {
         XCTAssertTrue(input.waitForNonExistence(timeout: 5))
     }
 
-    @MainActor
     func testErrorsAreShown() {
         app.launch()
         XCTAssertTrue(input.waitForExistence(timeout: 20))
@@ -78,7 +76,6 @@ final class PanelUITests: XCTestCase {
         capture("06-error")
     }
 
-    @MainActor
     func testSettings() {
         app.launchArguments += ["-settings"]
         app.launch()
@@ -87,7 +84,6 @@ final class PanelUITests: XCTestCase {
         capture("07-settings")
     }
 
-    @MainActor
     func testDarkMode() {
         app.launchArguments += ["-AppleInterfaceStyle", "Dark"]
         app.launch()
@@ -99,7 +95,6 @@ final class PanelUITests: XCTestCase {
         capture("08-dark")
     }
 
-    @MainActor
     private func capture(_ name: String) {
         let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         attachment.name = name
