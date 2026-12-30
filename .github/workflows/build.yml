@@ -35,20 +35,17 @@ jobs:
         if: ${{ !cancelled() && steps.ui.outcome != 'skipped' }}
         run: xcrun xcresulttool export attachments --path ui.xcresult --output-path screenshots
 
-      - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() && steps.ui.outcome != 'skipped' }}
-        with:
-          name: screenshots
-          path: screenshots
-          retention-days: 7
-
-      - name: Release build
+      - name: Print screenshots
+        if: ${{ !cancelled() }}
         run: |
-          scripts/install.sh --build-only
-          ditto -c -k --keepParent "build/Prompt Enhancer.app" "Prompt Enhancer.zip"
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Prompt Enhancer
-          path: Prompt Enhancer.zip
-          retention-days: 30
+          cd screenshots
+          python3 - <<'PY'
+          import json,subprocess,base64
+          for t in json.load(open('manifest.json')):
+              for a in t['attachments']:
+                  n=a['suggestedHumanReadableName'].split('_')[0]
+                  if not n[:2].isdigit(): continue
+                  subprocess.run(['sips','-s','format','jpeg','-s','formatOptions','75',a['exportedFileName'],'--out',n+'.jpg'],capture_output=True)
+                  b=base64.b64encode(open(n+'.jpg','rb').read()).decode()
+                  for k in range(0,len(b),4000): print('IMG',n,b[k:k+4000])
+          PY
